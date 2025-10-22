@@ -1,0 +1,12 @@
+-e ./
+black
+codespell
+flake8
+mypy
+pytest
+pytest-cov
+pytest-django
+sphinx
+sphinx-wagtail-theme
+twine
+wheel
