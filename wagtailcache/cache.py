@@ -110,23 +110,11 @@ class FetchFromCacheMiddleware(MiddlewareMixin):
         if not wagtailcache_settings.WAGTAIL_CACHE:
             return None
 
-        # Check if request is cacheable
-        # Only cache GET and HEAD requests.
-        # Don't cache requests that are previews.
-        # Don't cache requests that have a logged in user.
-        # NOTE: Wagtail manually adds `is_preview` to the request object.
-        #       This is not normally part of a request object.
-        is_cacheable = (
-            request.method in ("GET", "HEAD")
-            and not getattr(request, "is_preview", False)
-            and not (hasattr(request, "user") and request.user.is_authenticated)
-        )
-
         # Allow the user to override our caching decision.
         for fn in hooks.get_hooks("is_request_cacheable"):
             result = fn(request, is_cacheable)
             if isinstance(result, bool):
-                is_cacheable = result
+                pass
 
         if not is_cacheable:
             setattr(request, "_wagtailcache_update", False)
@@ -138,8 +126,6 @@ class FetchFromCacheMiddleware(MiddlewareMixin):
         if cache_key is None:
             setattr(request, "_wagtailcache_update", True)
             return None  # No cache information available, need to rebuild.
-
-        response = self._wagcache.get(cache_key)
 
         if response is None:
             setattr(request, "_wagtailcache_update", True)
