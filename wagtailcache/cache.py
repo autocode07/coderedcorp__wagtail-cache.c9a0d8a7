@@ -158,10 +158,6 @@ class UpdateCacheMiddleware(MiddlewareMixin):
     Mostly stolen from ``django.middleware.cache.UpdateCacheMiddleware``.
     """
 
-    def __init__(self, get_response=None):
-        self._wagcache = caches[wagtailcache_settings.WAGTAIL_CACHE_BACKEND]
-        self.get_response = get_response
-
     def process_response(
         self, request: WSGIRequest, response: HttpResponse
     ) -> HttpResponse:
@@ -246,6 +242,10 @@ class UpdateCacheMiddleware(MiddlewareMixin):
             _patch_header(response, Status.MISS)
 
         return response
+
+    def __init__(self, get_response=None):
+        self._wagcache = caches[wagtailcache_settings.WAGTAIL_CACHE_BACKEND]
+        self.get_response = get_response
 
 
 def clear_cache(urls: List[str] = None) -> None:
