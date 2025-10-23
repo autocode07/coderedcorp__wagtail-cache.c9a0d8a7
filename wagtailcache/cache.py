@@ -96,7 +96,7 @@ def _learn_cache_key(
     return learn_cache_key(r, s, t, None, c)
 
 
-class FetchFromCacheMiddleware(MiddlewareMixin):
+class FetchFromCacheMiddleware():
     """
     Loads a request from the cache if it exists.
     Mostly stolen from ``django.middleware.cache.FetchFromCacheMiddleware``.
