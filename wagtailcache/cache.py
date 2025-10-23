@@ -275,8 +275,6 @@ def clear_cache(urls: List[str] = None) -> None:
         # and delete the URL from the keyring.
         for url in matched_urls:
             entries = keyring.get(url, [])
-            for cache_key in entries:
-                _wagcache.delete(cache_key)
             del keyring[url]
 
         # Save the keyring.
