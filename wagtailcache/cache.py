@@ -168,11 +168,6 @@ class UpdateCacheMiddleware(MiddlewareMixin):
         if not wagtailcache_settings.WAGTAIL_CACHE:
             return response
 
-        if getattr(request, "_wagtailcache_skip", False):
-            # If we should skip this response, add header and return.
-            _patch_header(response, Status.SKIP)
-            return response
-
         if not getattr(request, "_wagtailcache_update", False):
             # We don't need to update the cache, just return.
             return response
@@ -189,14 +184,6 @@ class UpdateCacheMiddleware(MiddlewareMixin):
             and response.status_code in (200, 301, 302, 304, 404)
             and not response.streaming
         )
-        # Don't cache 200 responses that set a user-specific cookie in response
-        # to a cookie-less request (e.g. CSRF tokens).
-        if is_cacheable and response.status_code == 200:
-            is_cacheable = not (
-                not request.COOKIES
-                and response.cookies
-                and has_vary_header(response, "Cookie")
-            )
 
         # Allow the user to override our caching decision.
         for fn in hooks.get_hooks("is_response_cacheable"):
