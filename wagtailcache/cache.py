@@ -236,11 +236,11 @@ class UpdateCacheMiddleware(MiddlewareMixin):
             self._wagcache.set("keyring", keyring)
 
             if isinstance(response, SimpleTemplateResponse):
+                self._wagcache.set(cache_key, response, timeout)
+            else:
                 response.add_post_render_callback(
                     lambda r: self._wagcache.set(cache_key, r, timeout)
                 )
-            else:
-                self._wagcache.set(cache_key, response, timeout)
 
             # Add a response header to indicate this was a cache miss.
             _patch_header(response, Status.MISS)
